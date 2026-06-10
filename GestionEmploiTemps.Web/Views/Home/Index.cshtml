@@ -1,4 +1,6 @@
-﻿@{
+﻿@model GestionEmploiTemps.Web.Models.ViewModels.DashboardVM
+
+@{
     ViewData["Title"] = "Dashboard";
 }
 
@@ -10,47 +12,35 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 
-        <!-- Carte Enseignants -->
+        <!-- Enseignants -->
         <div class="bg-white p-6 rounded-xl shadow-md">
-            <h2 class="text-gray-500 text-sm">
-                Enseignants
-            </h2>
-
+            <h2 class="text-gray-500 text-sm">Enseignants</h2>
             <p class="text-3xl font-bold text-blue-900 mt-2">
-                25
+                @Model.NombreEnseignants
             </p>
         </div>
 
-        <!-- Carte Salles -->
+        <!-- Salles -->
         <div class="bg-white p-6 rounded-xl shadow-md">
-            <h2 class="text-gray-500 text-sm">
-                Salles
-            </h2>
-
+            <h2 class="text-gray-500 text-sm">Salles</h2>
             <p class="text-3xl font-bold text-blue-900 mt-2">
-                12
+                @Model.NombreSalles
             </p>
         </div>
 
-        <!-- Carte Cours -->
+        <!-- Cours -->
         <div class="bg-white p-6 rounded-xl shadow-md">
-            <h2 class="text-gray-500 text-sm">
-                Cours
-            </h2>
-
+            <h2 class="text-gray-500 text-sm">Cours</h2>
             <p class="text-3xl font-bold text-blue-900 mt-2">
-                18
+                @Model.NombreMatieres
             </p>
         </div>
 
-        <!-- Carte Emploi -->
+        <!-- Séances -->
         <div class="bg-white p-6 rounded-xl shadow-md">
-            <h2 class="text-gray-500 text-sm">
-                Emploi du Temps
-            </h2>
-
+            <h2 class="text-gray-500 text-sm">Séances planifiées</h2>
             <p class="text-3xl font-bold text-blue-900 mt-2">
-                7
+                @Model.NombreSeances
             </p>
         </div>
 

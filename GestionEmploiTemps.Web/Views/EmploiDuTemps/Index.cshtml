@@ -1,160 +1,123 @@
-﻿@{
+﻿@model GestionEmploiTemps.Web.Models.ViewModels.EmploiDuTempsVM
+
+@{
     ViewData["Title"] = "Emploi du Temps";
 }
 
 <div class="bg-white rounded-xl shadow-lg p-6">
 
-    <!-- Titre -->
+    <!-- HEADER -->
     <div class="flex justify-between items-center mb-6">
         <div>
-            <h1 class="text-3xl font-bold text-blue-900">
-                Emploi du Temps
-            </h1>
-
-            <p class="text-gray-500">
-                Niveau : L3 Informatique — Parcours Génie Logiciel
-            </p>
+            <h1 class="text-3xl font-bold text-blue-900">Emploi du Temps</h1>
+            <p class="text-gray-500">Consultez l'emploi du temps par niveau et parcours</p>
         </div>
-
-        <button class="bg-blue-900 text-white px-4 py-2 rounded-lg hover:bg-blue-800 transition">
-            + Ajouter
-        </button>
     </div>
 
+    <!-- FILTRES -->
+    <form method="get" asp-action="Index" class="bg-gray-50 rounded-xl p-4 mb-6 border">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-    <!-- Tableau -->
-    <div class="overflow-x-auto">
+            <!-- Niveau -->
+            <div>
+                <label class="block mb-1 font-semibold text-gray-700">Niveau</label>
+                <select name="idNiveau"
+                        onchange="this.form.submit()"
+                        class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-900 outline-none">
+                    <option value="">-- Sélectionner un niveau --</option>
+                    @foreach (var n in Model.Niveaux)
+                    {
+                        <option value="@n.IdNiveau"
+                                selected="@(Model.IdNiveauSelectionne == n.IdNiveau ? "selected" : null)">
+                            @n.Nom
+                        </option>
+                    }
+                </select>
+            </div>
 
-        <table class="w-full border-collapse">
+            <!-- Parcours -->
+            <div>
+                <label class="block mb-1 font-semibold text-gray-700">Parcours</label>
+                <select name="idParcours"
+                        onchange="this.form.submit()"
+                        class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-900 outline-none">
+                    <option value="">-- Sélectionner un parcours --</option>
+                    @foreach (var p in Model.Parcours)
+                    {
+                        <option value="@p.IdParcours"
+                                selected="@(Model.IdParcoursSelectionne == p.IdParcours ? "selected" : null)">
+                            @p.Nom
+                        </option>
+                    }
+                </select>
+            </div>
 
-            <thead>
+        </div>
+    </form>
 
-                <tr class="bg-blue-900 text-white">
+    <!-- TABLEAU -->
+    @if (Model.IdParcoursSelectionne.HasValue)
+    {
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
 
-                    <th class="p-4 border">Horaire</th>
+                <thead>
+                    <tr class="bg-blue-900 text-white">
+                        <th class="p-4 border">Horaire</th>
+                        @foreach (var jour in Model.Jours)
+                        {
+                            <th class="p-4 border">@jour</th>
+                        }
+                    </tr>
+                </thead>
 
-                    <th class="p-4 border">Lundi</th>
+                <tbody>
+                    @foreach (var creneau in Model.Creneaux.OrderBy(c => c.HeureDebut))
+                    {
+                        var horaire = $"{creneau.HeureDebut} - {creneau.HeureFin}";
 
-                    <th class="p-4 border">Mardi</th>
+                        <tr class="text-center hover:bg-gray-50">
 
-                    <th class="p-4 border">Mercredi</th>
+                            <td class="border p-3 font-semibold bg-gray-50 whitespace-nowrap">
+                                @horaire
+                            </td>
 
-                    <th class="p-4 border">Jeudi</th>
+                            @foreach (var jour in Model.Jours)
+                            {
+                                <td class="border p-2 min-w-[140px]">
+                                    @if (Model.Grille.ContainsKey(jour) &&
+                                         Model.Grille[jour].ContainsKey(horaire))
+                                    {
+                                        var s = Model.Grille[jour][horaire];
+                                        <div class="bg-blue-100 rounded-lg p-2 text-left">
+                                            <strong class="text-blue-900 text-sm">
+                                                @s.Matiere?.Nom
+                                            </strong>
+                                            <p class="text-xs text-gray-600 mt-1">
+                                                 @s.Salle?.Nom
+                                            </p>
+                                            <p class="text-xs text-gray-700">
+                                                👤 @s.Enseignant?.Nom
+                                            </p>
+                                        </div>
+                                    }
+                                </td>
+                            }
 
-                    <th class="p-4 border">Vendredi</th>
+                        </tr>
+                    }
+                </tbody>
 
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                <tr class="text-center hover:bg-gray-100">
-
-                    <td class="border p-3 font-semibold">
-                        08:00 - 10:00
-                    </td>
-
-                    <td class="border p-3">
-
-                        <div class="bg-blue-100 rounded-lg p-2">
-
-                            <strong>Programmation Web</strong>
-
-                            <p class="text-sm text-gray-600">
-                                Salle A1
-                            </p>
-
-                            <p class="text-sm">
-                                M. Rakoto
-                            </p>
-
-                        </div>
-
-                    </td>
-
-                    <td class="border"></td>
-
-                    <td class="border p-3">
-
-                        <div class="bg-indigo-100 rounded-lg p-2">
-
-                            <strong>Base de données</strong>
-
-                            <p class="text-sm text-gray-600">
-                                Salle B2
-                            </p>
-
-                            <p class="text-sm">
-                                Mme Rasoanaivo
-                            </p>
-
-                        </div>
-
-                    </td>
-
-                    <td class="border"></td>
-
-                    <td class="border"></td>
-
-                </tr>
-
-
-
-                <tr class="text-center hover:bg-gray-100">
-
-                    <td class="border p-3 font-semibold">
-                        10:00 - 12:00
-                    </td>
-
-                    <td class="border"></td>
-
-                    <td class="border p-3">
-
-                        <div class="bg-cyan-100 rounded-lg p-2">
-
-                            <strong>Réseaux</strong>
-
-                            <p class="text-sm text-gray-600">
-                                Salle C1
-                            </p>
-
-                            <p class="text-sm">
-                                M. Jean
-                            </p>
-
-                        </div>
-
-                    </td>
-
-                    <td class="border"></td>
-
-                    <td class="border p-3">
-
-                        <div class="bg-blue-100 rounded-lg p-2">
-
-                            <strong>Architecture Logicielle</strong>
-
-                            <p class="text-sm text-gray-600">
-                                Salle A3
-                            </p>
-
-                            <p class="text-sm">
-                                M. Paul
-                            </p>
-
-                        </div>
-
-                    </td>
-
-                    <td class="border"></td>
-
-                </tr>
-
-            </tbody>
-
-        </table>
-
-    </div>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="text-center text-gray-400 py-16">
+            <p class="text-5xl mb-4">📅</p>
+            <p class="text-xl font-semibold">Sélectionnez un niveau et un parcours</p>
+            <p class="text-sm mt-2">L'emploi du temps s'affichera ici</p>
+        </div>
+    }
 
 </div>

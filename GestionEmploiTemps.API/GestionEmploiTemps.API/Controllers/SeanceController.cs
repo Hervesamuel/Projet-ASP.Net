@@ -16,6 +16,8 @@ namespace GestionEmploiTemps.API.Controllers
             _context = context;
         }
 
+
+
         // GET
         [HttpGet]
         public async Task<IActionResult> Get()
@@ -43,6 +45,7 @@ namespace GestionEmploiTemps.API.Controllers
                 );
             }
         }
+
 
         // POST
         [HttpPost]
@@ -103,10 +106,7 @@ namespace GestionEmploiTemps.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(
-                    500,
-                    ex.Message
-                );
+                return BadRequest(ex.InnerException?.Message);
             }
         }
 

@@ -10,187 +10,80 @@ namespace GestionEmploiTemps.Web.Controllers
     {
         private readonly IHttpClientFactory _httpClientFactory;
 
-        public SeanceController(
-            IHttpClientFactory httpClientFactory)
+        public SeanceController(IHttpClientFactory httpClientFactory)
         {
             _httpClientFactory = httpClientFactory;
         }
-        private async Task<T> Load<T>(
-    HttpClient client,
-    string url,
-    System.Text.Json.JsonSerializerOptions options)
+
+        private async Task<T> Load<T>(HttpClient client, string url, JsonSerializerOptions options)
         {
             var res = await client.GetAsync(url);
-
             var json = await res.Content.ReadAsStringAsync();
-
-            return System.Text.Json.JsonSerializer.Deserialize<T>(json, options)
-                   ?? Activator.CreateInstance<T>();
+            return JsonSerializer.Deserialize<T>(json, options) ?? Activator.CreateInstance<T>();
         }
 
+        //INDEX 
         public async Task<IActionResult> Index()
         {
             var vm = new SeanceVM();
+            var client = _httpClientFactory.CreateClient("API");
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
-            var client =
-                _httpClientFactory.CreateClient("API");
-
-            var options =
-                new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                };
-
-            // SEANCES
-            var seancesRes =
-                await client.GetAsync("api/Seance");
-
+            var seancesRes = await client.GetAsync("api/Seance");
             if (seancesRes.IsSuccessStatusCode)
             {
-                var json =
-                    await seancesRes.Content.ReadAsStringAsync();
-
-                vm.Seances =
-                    JsonSerializer.Deserialize<List<Seance>>
-                    (json, options) ?? new();
+                var json = await seancesRes.Content.ReadAsStringAsync();
+                vm.Seances = JsonSerializer.Deserialize<List<Seance>>(json, options) ?? new();
             }
 
-            //  ENSEIGNANTS
-            var ensRes =
-                await client.GetAsync("api/Enseignant");
-
-            if (ensRes.IsSuccessStatusCode)
-            {
-                var json =
-                    await ensRes.Content.ReadAsStringAsync();
-
-                vm.Enseignants =
-                    JsonSerializer.Deserialize<List<Enseignant>>
-                    (json, options) ?? new();
-            }
-
-            //  MATIERES
-            var matRes =
-                await client.GetAsync("api/Matiere");
-
-            if (matRes.IsSuccessStatusCode)
-            {
-                var json =
-                    await matRes.Content.ReadAsStringAsync();
-
-                vm.Matieres =
-                    JsonSerializer.Deserialize<List<Matiere>>
-                    (json, options) ?? new();
-            }
-
-            // SALLES
-            var salleRes =
-                await client.GetAsync("api/Salle");
-
-            if (salleRes.IsSuccessStatusCode)
-            {
-                var json =
-                    await salleRes.Content.ReadAsStringAsync();
-
-                vm.Salles =
-                    JsonSerializer.Deserialize<List<Salle>>
-                    (json, options) ?? new();
-            }
-
-            // CRENEAUX
-            var crenRes =
-                await client.GetAsync("api/Creneau");
-
-            if (crenRes.IsSuccessStatusCode)
-            {
-                var json =
-                    await crenRes.Content.ReadAsStringAsync();
-
-                vm.Creneaux =
-                    JsonSerializer.Deserialize<List<Creneau>>
-                    (json, options) ?? new();
-            }
-
-            //  PARCOURS
-            var parcRes =
-                await client.GetAsync("api/Parcours");
-
-            if (parcRes.IsSuccessStatusCode)
-            {
-                var json =
-                    await parcRes.Content.ReadAsStringAsync();
-
-                vm.Parcours =
-                    JsonSerializer.Deserialize<List<Parcours>>
-                    (json, options) ?? new();
-            }
+            vm.Enseignants = await Load<List<Enseignant>>(client, "api/Enseignant", options);
+            vm.Matieres = await Load<List<Matiere>>(client, "api/Matiere", options);
+            vm.Salles = await Load<List<Salle>>(client, "api/Salle", options);
+            vm.Creneaux = await Load<List<Creneau>>(client, "api/Creneau", options);
+            vm.Parcours = await Load<List<Parcours>>(client, "api/Parcours", options);
 
             return View(vm);
         }
 
-        //CREATE
+        //CREATE 
         [HttpPost]
-        public async Task<IActionResult> Create(Seance s)
+        public async Task<IActionResult> Create(SeanceVM vm)  
         {
-            var client =
-                _httpClientFactory.CreateClient("API");
+            var s = vm.NouvelleSeance;  
+
+            var client = _httpClientFactory.CreateClient("API");
 
             try
             {
-                var json =
-                    System.Text.Json.JsonSerializer.Serialize(s);
-
-                var content =
-                    new StringContent(
-                        json,
-                        Encoding.UTF8,
-                        "application/json"
-                    );
-
-                var response =
-                    await client.PostAsync(
-                        "api/Seance",
-                        content
-                    );
-
-                var result =
-                    await response.Content.ReadAsStringAsync();
+                var json = JsonSerializer.Serialize(s);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+                var response = await client.PostAsync("api/Seance", content);
+                var result = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)
-                {
-                    TempData["Success"] =
-                        "Séance ajoutée avec succès";
-                }
+                    TempData["Success"] = "Séance ajoutée avec succès";
                 else
-                {
-                    TempData["Error"] =
-                        result;
-                }
+                    TempData["Error"] = result;
             }
             catch (Exception ex)
             {
-                TempData["Error"] =
-                    $"Erreur serveur : {ex.Message}";
+                TempData["Error"] = $"Erreur serveur : {ex.Message}";
             }
 
             return RedirectToAction("Index");
         }
 
-        // GET-EDIT
-
+        //  EDIT GET 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
             var vm = new SeanceVM();
-
-            var client =
-                _httpClientFactory.CreateClient("API");
+            var client = _httpClientFactory.CreateClient("API");
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
             try
             {
-                // 🔵 séance
-                var res =
-                    await client.GetAsync($"api/Seance/{id}");
+                var res = await client.GetAsync($"api/Seance/{id}");
 
                 if (!res.IsSuccessStatusCode)
                 {
@@ -198,39 +91,14 @@ namespace GestionEmploiTemps.Web.Controllers
                     return RedirectToAction("Index");
                 }
 
-                var json =
-                    await res.Content.ReadAsStringAsync();
+                var json = await res.Content.ReadAsStringAsync();
+                vm.NouvelleSeance = JsonSerializer.Deserialize<Seance>(json, options) ?? new Seance();
 
-                var seance =
-                    System.Text.Json.JsonSerializer.Deserialize<Seance>(
-                        json,
-                        new System.Text.Json.JsonSerializerOptions
-                        {
-                            PropertyNameCaseInsensitive = true
-                        });
-
-                vm.NouvelleSeance = seance ?? new Seance();
-
-                // 🔵 reload dropdowns (IMPORTANT)
-                var options = new System.Text.Json.JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                };
-
-                vm.Enseignants =
-                    await Load<List<Enseignant>>(client, "api/Enseignant", options);
-
-                vm.Matieres =
-                    await Load<List<Matiere>>(client, "api/Matiere", options);
-
-                vm.Salles =
-                    await Load<List<Salle>>(client, "api/Salle", options);
-
-                vm.Creneaux =
-                    await Load<List<Creneau>>(client, "api/Creneau", options);
-
-                vm.Parcours =
-                    await Load<List<Parcours>>(client, "api/Parcours", options);
+                vm.Enseignants = await Load<List<Enseignant>>(client, "api/Enseignant", options);
+                vm.Matieres = await Load<List<Matiere>>(client, "api/Matiere", options);
+                vm.Salles = await Load<List<Salle>>(client, "api/Salle", options);
+                vm.Creneaux = await Load<List<Creneau>>(client, "api/Creneau", options);
+                vm.Parcours = await Load<List<Parcours>>(client, "api/Parcours", options);
 
                 return View(vm);
             }
@@ -241,26 +109,20 @@ namespace GestionEmploiTemps.Web.Controllers
             }
         }
 
-        //POST-EDIT
+        //  EDIT POST 
         [HttpPost]
-        public async Task<IActionResult> Edit(Seance s)
+        public async Task<IActionResult> Edit(SeanceVM vm)  
         {
-            var client =
-                _httpClientFactory.CreateClient("API");
+            var s = vm.NouvelleSeance;  
+
+            var client = _httpClientFactory.CreateClient("API");
 
             try
             {
-                var json =
-                    System.Text.Json.JsonSerializer.Serialize(s);
-
-                var content =
-                    new StringContent(json, Encoding.UTF8, "application/json");
-
-                var res =
-                    await client.PutAsync($"api/Seance/{s.IdSeance}", content);
-
-                var result =
-                    await res.Content.ReadAsStringAsync();
+                var json = JsonSerializer.Serialize(s);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+                var res = await client.PutAsync($"api/Seance/{s.IdSeance}", content);
+                var result = await res.Content.ReadAsStringAsync();
 
                 if (res.IsSuccessStatusCode)
                 {
@@ -278,39 +140,27 @@ namespace GestionEmploiTemps.Web.Controllers
             }
         }
 
-        //DELETE
+        // DELETE
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
-            var client =
-                _httpClientFactory.CreateClient("API");
+            var client = _httpClientFactory.CreateClient("API");
 
             try
             {
-                var response =
-                    await client.DeleteAsync(
-                        $"api/Seance/{id}"
-                    );
+                var response = await client.DeleteAsync($"api/Seance/{id}");
 
                 if (response.IsSuccessStatusCode)
-                {
-                    TempData["Success"] =
-                        "Séance supprimée";
-                }
+                    TempData["Success"] = "Séance supprimée";
                 else
-                {
-                    TempData["Error"] =
-                        "Erreur suppression";
-                }
+                    TempData["Error"] = "Erreur suppression";
             }
             catch (Exception ex)
             {
-                TempData["Error"] =
-                    ex.Message;
+                TempData["Error"] = ex.Message;
             }
 
             return RedirectToAction("Index");
         }
-
     }
 }
