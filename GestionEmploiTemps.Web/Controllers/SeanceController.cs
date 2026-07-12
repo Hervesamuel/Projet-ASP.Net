@@ -130,7 +130,7 @@ namespace GestionEmploiTemps.Web.Controllers
 
         //CREATE
         [HttpPost]
-        public async Task<IActionResult> Create(Seance s)
+        public async Task<IActionResult> Create(Seance NouvelleSeance)
         {
             var client =
                 _httpClientFactory.CreateClient("API");
@@ -138,7 +138,7 @@ namespace GestionEmploiTemps.Web.Controllers
             try
             {
                 var json =
-                    System.Text.Json.JsonSerializer.Serialize(s);
+                   System.Text.Json.JsonSerializer.Serialize(NouvelleSeance);
 
                 var content =
                     new StringContent(
@@ -243,7 +243,7 @@ namespace GestionEmploiTemps.Web.Controllers
 
         //POST-EDIT
         [HttpPost]
-        public async Task<IActionResult> Edit(Seance s)
+        public async Task<IActionResult> Edit(Seance NouvelleSeance)
         {
             var client =
                 _httpClientFactory.CreateClient("API");
@@ -251,13 +251,13 @@ namespace GestionEmploiTemps.Web.Controllers
             try
             {
                 var json =
-                    System.Text.Json.JsonSerializer.Serialize(s);
+                    System.Text.Json.JsonSerializer.Serialize(NouvelleSeance);
 
                 var content =
                     new StringContent(json, Encoding.UTF8, "application/json");
 
                 var res =
-                    await client.PutAsync($"api/Seance/{s.IdSeance}", content);
+                    await client.PutAsync($"api/Seance/{NouvelleSeance.IdSeance}", content);
 
                 var result =
                     await res.Content.ReadAsStringAsync();
@@ -269,12 +269,12 @@ namespace GestionEmploiTemps.Web.Controllers
                 }
 
                 TempData["Error"] = result;
-                return RedirectToAction("Edit", new { id = s.IdSeance });
+                return RedirectToAction("Edit", new { id = NouvelleSeance.IdSeance });
             }
             catch (Exception ex)
             {
                 TempData["Error"] = ex.Message;
-                return RedirectToAction("Edit", new { id = s.IdSeance });
+                return RedirectToAction("Edit", new { id = NouvelleSeance.IdSeance });
             }
         }
 

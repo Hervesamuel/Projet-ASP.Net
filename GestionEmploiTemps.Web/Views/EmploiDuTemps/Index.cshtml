@@ -1,26 +1,63 @@
-﻿@{
+﻿@model GestionEmploiTemps.Web.Models.ViewModels.EmploiDuTempsVM
+
+@{
     ViewData["Title"] = "Emploi du Temps";
 }
 
 <div class="bg-white rounded-xl shadow-lg p-6">
 
-    <!-- Titre -->
-    <div class="flex justify-between items-center mb-6">
+    <!-- Titre + sélection parcours + export -->
+    <div class="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
         <div>
             <h1 class="text-3xl font-bold text-blue-900">
                 Emploi du Temps
             </h1>
 
             <p class="text-gray-500">
-                Niveau : L3 Informatique — Parcours Génie Logiciel
+                @if (Model.IdParcoursSelectionne != null)
+                {
+                    @:Niveau : @Model.NomNiveauSelectionne — Parcours : @Model.NomParcoursSelectionne
+                }
+                else
+                {
+                    @:Aucun parcours disponible
+                }
             </p>
         </div>
 
-        <button class="bg-blue-900 text-white px-4 py-2 rounded-lg hover:bg-blue-800 transition">
-            + Ajouter
-        </button>
-    </div>
+        <div class="flex items-center gap-3">
 
+            <!-- Sélecteur de parcours -->
+            <form method="get" asp-action="Index" class="flex items-center gap-2">
+                <label class="font-medium text-gray-700">Parcours :</label>
+                <select name="idParcours"
+                        class="border p-2 rounded-lg focus:ring-2 focus:ring-blue-900 outline-none"
+                        onchange="this.form.submit()">
+                    @foreach (var p in Model.ListeParcours)
+                    {
+                        if (p.IdParcours == Model.IdParcoursSelectionne)
+                        {
+                            <option value="@p.IdParcours" selected>@p.NomNiveau - @p.Nom</option>
+                        }
+                        else
+                        {
+                            <option value="@p.IdParcours">@p.NomNiveau - @p.Nom</option>
+                        }
+                    }
+                </select>
+            </form>
+
+            <!-- Export PDF -->
+            @if (Model.IdParcoursSelectionne != null)
+            {
+                <a asp-action="ExportPdf"
+                   asp-route-idParcours="@Model.IdParcoursSelectionne"
+                   class="bg-red-700 text-white px-4 py-2 rounded-lg hover:bg-red-800 transition flex items-center gap-2">
+                    Exporter en PDF
+                </a>
+            }
+        </div>
+    </div>
 
     <!-- Tableau -->
     <div class="overflow-x-auto">
@@ -28,129 +65,57 @@
         <table class="w-full border-collapse">
 
             <thead>
-
                 <tr class="bg-blue-900 text-white">
-
                     <th class="p-4 border">Horaire</th>
-
-                    <th class="p-4 border">Lundi</th>
-
-                    <th class="p-4 border">Mardi</th>
-
-                    <th class="p-4 border">Mercredi</th>
-
-                    <th class="p-4 border">Jeudi</th>
-
-                    <th class="p-4 border">Vendredi</th>
-
+                    @foreach (var jour in Model.Jours)
+                    {
+                        <th class="p-4 border">@jour</th>
+                    }
                 </tr>
-
             </thead>
 
             <tbody>
+                @if (Model.Creneaux.Any())
+                {
+                    @foreach (var creneau in Model.Creneaux)
+                    {
+                        <tr class="text-center hover:bg-gray-100">
 
-                <tr class="text-center hover:bg-gray-100">
+                            <td class="border p-3 font-semibold">
+                                @creneau.HeureDebut.ToString(@"hh\:mm") - @creneau.HeureFin.ToString(@"hh\:mm")
+                            </td>
 
-                    <td class="border p-3 font-semibold">
-                        08:00 - 10:00
-                    </td>
+                            @foreach (var jour in Model.Jours)
+                            {
+                                var seance = Model.GetSeance(jour, creneau.IdCreneau);
 
-                    <td class="border p-3">
+                                <td class="border p-2">
+                                    @if (seance != null)
+                                    {
+                                        <div class="bg-blue-100 rounded-lg p-2 text-left">
+                                            <strong>@seance.Matiere?.Nom</strong>
+                                            <p class="text-sm text-gray-600">
+                                                Salle @seance.Salle?.Nom
+                                            </p>
+                                            <p class="text-sm">
+                                                @seance.Enseignant?.Prenom @seance.Enseignant?.Nom
+                                            </p>
+                                        </div>
+                                    }
+                                </td>
+                            }
 
-                        <div class="bg-blue-100 rounded-lg p-2">
-
-                            <strong>Programmation Web</strong>
-
-                            <p class="text-sm text-gray-600">
-                                Salle A1
-                            </p>
-
-                            <p class="text-sm">
-                                M. Rakoto
-                            </p>
-
-                        </div>
-
-                    </td>
-
-                    <td class="border"></td>
-
-                    <td class="border p-3">
-
-                        <div class="bg-indigo-100 rounded-lg p-2">
-
-                            <strong>Base de données</strong>
-
-                            <p class="text-sm text-gray-600">
-                                Salle B2
-                            </p>
-
-                            <p class="text-sm">
-                                Mme Rasoanaivo
-                            </p>
-
-                        </div>
-
-                    </td>
-
-                    <td class="border"></td>
-
-                    <td class="border"></td>
-
-                </tr>
-
-
-
-                <tr class="text-center hover:bg-gray-100">
-
-                    <td class="border p-3 font-semibold">
-                        10:00 - 12:00
-                    </td>
-
-                    <td class="border"></td>
-
-                    <td class="border p-3">
-
-                        <div class="bg-cyan-100 rounded-lg p-2">
-
-                            <strong>Réseaux</strong>
-
-                            <p class="text-sm text-gray-600">
-                                Salle C1
-                            </p>
-
-                            <p class="text-sm">
-                                M. Jean
-                            </p>
-
-                        </div>
-
-                    </td>
-
-                    <td class="border"></td>
-
-                    <td class="border p-3">
-
-                        <div class="bg-blue-100 rounded-lg p-2">
-
-                            <strong>Architecture Logicielle</strong>
-
-                            <p class="text-sm text-gray-600">
-                                Salle A3
-                            </p>
-
-                            <p class="text-sm">
-                                M. Paul
-                            </p>
-
-                        </div>
-
-                    </td>
-
-                    <td class="border"></td>
-
-                </tr>
-
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="@(Model.Jours.Count + 1)" class="text-center p-4 text-gray-500">
+                            Aucun créneau défini
+                        </td>
+                    </tr>
+                }
             </tbody>
 
         </table>

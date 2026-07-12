@@ -52,30 +52,44 @@ namespace GestionEmploiTemps.API.Controllers
             try
             {
                 //  collision salle
-                bool salleOccupee =
-                    await _context.Seances.AnyAsync(x =>
+                var conflitSalle = await _context.Seances
+                    .Include(x => x.Creneau)
+                    .Include(x => x.Matiere)
+                    .Include(x => x.Enseignant)
+                    .FirstOrDefaultAsync(x =>
                         x.IdSalle == s.IdSalle &&
                         x.IdCreneau == s.IdCreneau
                     );
 
-                if (salleOccupee)
+                if (conflitSalle != null)
                 {
                     return BadRequest(
-                        "Salle déjà occupée."
+                        $"Cette salle n'est plus disponible " +
+                        $"({conflitSalle.Matiere?.Nom} avec " +
+                        $"{conflitSalle.Enseignant?.Prenom} {conflitSalle.Enseignant?.Nom}) " +
+                        $"jusqu'à {conflitSalle.Creneau?.HeureFin:hh\\:mm} " +
+                        $"le {conflitSalle.Creneau?.Jour}."
                     );
                 }
 
                 // collision enseignant
-                bool enseignantOccupe =
-                    await _context.Seances.AnyAsync(x =>
+                var conflitEnseignant = await _context.Seances
+                    .Include(x => x.Creneau)
+                    .Include(x => x.Matiere)
+                    .Include(x => x.Salle)
+                    .FirstOrDefaultAsync(x =>
                         x.IdEns == s.IdEns &&
                         x.IdCreneau == s.IdCreneau
                     );
 
-                if (enseignantOccupe)
+                if (conflitEnseignant != null)
                 {
                     return BadRequest(
-                        "Enseignant déjà occupé."
+                        $"Cet enseignant n'est plus disponible " +
+                        $"({conflitEnseignant.Matiere?.Nom} en salle " +
+                        $"{conflitEnseignant.Salle?.Nom}) " +
+                        $"jusqu'à {conflitEnseignant.Creneau?.HeureFin:hh\\:mm} " +
+                        $"le {conflitEnseignant.Creneau?.Jour}."
                     );
                 }
 
@@ -89,10 +103,9 @@ namespace GestionEmploiTemps.API.Controllers
                 if (parcoursOccupe)
                 {
                     return BadRequest(
-                        "Parcours déjà occupé."
+                        "Ce parcours a déjà une séance sur ce créneau."
                     );
                 }
-
                 await _context.Seances.AddAsync(s);
 
                 await _context.SaveChangesAsync();
@@ -103,10 +116,8 @@ namespace GestionEmploiTemps.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(
-                    500,
-                    ex.Message
-                );
+                var message = ex.InnerException?.Message ?? ex.Message;
+                return StatusCode(500, message);
             }
         }
 
@@ -143,27 +154,44 @@ namespace GestionEmploiTemps.API.Controllers
             {
                 if (id != s.IdSeance)
                     return BadRequest("ID invalide");
-
                 // collisions 
-                bool salleOccupee =
-                    await _context.Seances.AnyAsync(x =>
+                var conflitSalle = await _context.Seances
+                    .Include(x => x.Creneau)
+                    .Include(x => x.Matiere)
+                    .Include(x => x.Enseignant)
+                    .FirstOrDefaultAsync(x =>
                         x.IdSeance != id &&
                         x.IdSalle == s.IdSalle &&
                         x.IdCreneau == s.IdCreneau
                     );
 
-                if (salleOccupee)
-                    return BadRequest("Salle déjà occupée");
+                if (conflitSalle != null)
+                    return BadRequest(
+                        $"Cette salle n'est plus disponible " +
+                        $"({conflitSalle.Matiere?.Nom} avec " +
+                        $"{conflitSalle.Enseignant?.Prenom} {conflitSalle.Enseignant?.Nom}) " +
+                        $"jusqu'à {conflitSalle.Creneau?.HeureFin:hh\\:mm} " +
+                        $"le {conflitSalle.Creneau?.Jour}."
+                    );
 
-                bool enseignantOccupe =
-                    await _context.Seances.AnyAsync(x =>
+                var conflitEnseignant = await _context.Seances
+                    .Include(x => x.Creneau)
+                    .Include(x => x.Matiere)
+                    .Include(x => x.Salle)
+                    .FirstOrDefaultAsync(x =>
                         x.IdSeance != id &&
                         x.IdEns == s.IdEns &&
                         x.IdCreneau == s.IdCreneau
                     );
 
-                if (enseignantOccupe)
-                    return BadRequest("Enseignant déjà occupé");
+                if (conflitEnseignant != null)
+                    return BadRequest(
+                        $"Cet enseignant n'est plus disponible " +
+                        $"({conflitEnseignant.Matiere?.Nom} en salle " +
+                        $"{conflitEnseignant.Salle?.Nom}) " +
+                        $"jusqu'à {conflitEnseignant.Creneau?.HeureFin:hh\\:mm} " +
+                        $"le {conflitEnseignant.Creneau?.Jour}."
+                    );
 
                 bool parcoursOccupe =
                     await _context.Seances.AnyAsync(x =>
@@ -173,7 +201,7 @@ namespace GestionEmploiTemps.API.Controllers
                     );
 
                 if (parcoursOccupe)
-                    return BadRequest("Parcours déjà occupé");
+                    return BadRequest("Ce parcours a déjà une séance sur ce créneau.");
 
                 _context.Entry(s).State = EntityState.Modified;
 

@@ -63,6 +63,42 @@
                            class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-900 outline-none" />
                 </div>
 
+                <!-- Prenom -->
+                <div>
+                    <label class="block mb-2 font-medium">
+                        Prénom
+                    </label>
+
+                    <input type="text"
+                           name="Prenom"
+                           placeholder="Entrer le prénom"
+                           class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-900 outline-none" />
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label class="block mb-2 font-medium">
+                        Email
+                    </label>
+
+                    <input type="email"
+                           name="Email"
+                           placeholder="Entrer l'email"
+                           class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-900 outline-none" />
+                </div>
+
+                <!-- Telephone -->
+                <div>
+                    <label class="block mb-2 font-medium">
+                        Téléphone
+                    </label>
+
+                    <input type="tel"
+                           name="Telephone"
+                           placeholder="Entrer le téléphone"
+                           class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-900 outline-none" />
+                </div>
+
             </div>
 
             <button class="mt-6 bg-blue-900 text-white px-5 py-3 rounded-lg hover:bg-blue-700">
@@ -81,6 +117,9 @@
             <thead>
                 <tr class="bg-blue-900 text-white">
                     <th class="p-3 border">Nom</th>
+                    <th class="p-3 border">Prénom</th>
+                    <th class="p-3 border">Email</th>
+                    <th class="p-3 border">Téléphone</th>
                     <th class="p-3 border">Actions</th>
                 </tr>
             </thead>
@@ -95,6 +134,18 @@
 
                             <td class="border p-3">
                                 @enseignant.Nom
+                            </td>
+
+                            <td class="border p-3">
+                                @enseignant.Prenom
+                            </td>
+
+                            <td class="border p-3">
+                                @enseignant.Email
+                            </td>
+
+                            <td class="border p-3">
+                                @enseignant.Telephone
                             </td>
 
                             <td class="border p-3">
@@ -120,7 +171,7 @@
                 else
                 {
                     <tr>
-                        <td colspan="2" class="text-center p-4 text-gray-500">
+                        <td colspan="5" class="text-center p-4 text-gray-500">
                             Aucun enseignant trouvé
                         </td>
                     </tr>
