@@ -1,61 +1,107 @@
 ﻿@model GestionEmploiTemps.Web.Models.ViewModels.DashboardVM
 
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Vue d'ensemble";
 }
 
-<div>
-
-    <h1 class="text-3xl font-bold text-blue-900 mb-6">
-        Tableau de bord
-    </h1>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-
-        <!-- Carte Enseignants -->
-        <a asp-controller="Enseignant" asp-action="Index" class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition block">
-            <h2 class="text-gray-500 text-sm">
-                Enseignants
-            </h2>
-
-            <p class="text-3xl font-bold text-blue-900 mt-2">
-                @Model.NbEnseignants
-            </p>
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">Bienvenue sur EduPlan</h1>
+            <p class="text-gray-500 text-sm mt-1">Voici un résumé de l'activité de votre établissement.</p>
+        </div>
+        <a asp-controller="EmploiDuTemps" asp-action="Index" class="bg-primary hover:bg-accent text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-calendar-plus"></i>
+            Gérer les emplois du temps
         </a>
-
-        <!-- Carte Salles -->
-        <a asp-controller="Salle" asp-action="Index" class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition block">
-            <h2 class="text-gray-500 text-sm">
-                Salles
-            </h2>
-
-            <p class="text-3xl font-bold text-blue-900 mt-2">
-                @Model.NbSalles
-            </p>
-        </a>
-
-        <!-- Carte Matieres -->
-        <a asp-controller="Matiere" asp-action="Index" class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition block">
-            <h2 class="text-gray-500 text-sm">
-                Matières
-            </h2>
-
-            <p class="text-3xl font-bold text-blue-900 mt-2">
-                @Model.NbMatieres
-            </p>
-        </a>
-
-        <!-- Carte Seances -->
-        <a asp-controller="EmploiDuTemps" asp-action="Index" class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition block">
-            <h2 class="text-gray-500 text-sm">
-                Séances programmées
-            </h2>
-
-            <p class="text-3xl font-bold text-blue-900 mt-2">
-                @Model.NbSeances
-            </p>
-        </a>
-
     </div>
 
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+        
+        <!-- Enseignants -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex items-center gap-4 hover:shadow-md transition-shadow group">
+            <div class="w-12 h-12 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500">Enseignants</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <h3 class="text-2xl font-bold text-gray-800">@Model.NbEnseignants</h3>
+                </div>
+            </div>
+            <a asp-controller="Enseignant" asp-action="Index" class="ml-auto text-gray-400 hover:text-primary">
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <!-- Salles -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex items-center gap-4 hover:shadow-md transition-shadow group">
+            <div class="w-12 h-12 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-door-open"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500">Salles</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <h3 class="text-2xl font-bold text-gray-800">@Model.NbSalles</h3>
+                </div>
+            </div>
+            <a asp-controller="Salle" asp-action="Index" class="ml-auto text-gray-400 hover:text-emerald-600">
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <!-- Matières -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex items-center gap-4 hover:shadow-md transition-shadow group">
+            <div class="w-12 h-12 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-book"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500">Matières</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <h3 class="text-2xl font-bold text-gray-800">@Model.NbMatieres</h3>
+                </div>
+            </div>
+            <a asp-controller="Matiere" asp-action="Index" class="ml-auto text-gray-400 hover:text-purple-600">
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <!-- Séances -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex items-center gap-4 hover:shadow-md transition-shadow group">
+            <div class="w-12 h-12 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500">Séances Prog.</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <h3 class="text-2xl font-bold text-gray-800">@Model.NbSeances</h3>
+                </div>
+            </div>
+            <a asp-controller="Seance" asp-action="Index" class="ml-auto text-gray-400 hover:text-amber-600">
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+    </div>
+    
+    <!-- Info Section (Placeholder for future content like recent activity or charts) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+        <div class="col-span-1 lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Activité récente (Aperçu)</h3>
+            <div class="flex flex-col items-center justify-center py-8 text-gray-400">
+                <i class="fa-solid fa-chart-line text-4xl mb-3 text-gray-200"></i>
+                <p class="text-sm">Les statistiques détaillées apparaîtront ici.</p>
+            </div>
+        </div>
+        <div class="col-span-1 bg-white rounded-xl shadow-sm border border-gray-100 p-6 bg-gradient-to-br from-primary to-accent text-white">
+            <h3 class="text-lg font-semibold mb-2">Astuce EduPlan</h3>
+            <p class="text-sm text-blue-100 mb-4">
+                N'oubliez pas d'assigner les créneaux disponibles pour chaque niveau avant de générer l'emploi du temps.
+            </p>
+            <a href="/Creneau" class="inline-block bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                Gérer les créneaux
+            </a>
+        </div>
+    </div>
 </div>

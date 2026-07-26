@@ -1,205 +1,219 @@
 ﻿@model List<GestionEmploiTemps.Web.Models.Enseignant>
+
+@{
+    ViewData["Title"] = "Gestion des Enseignants";
+}
+
+<!-- Toast Notification -->
+<div id="toast" class="hidden fixed top-5 right-5 z-50 px-6 py-4 rounded-xl shadow-lg text-white transition-all transform translate-y-[-100%] opacity-0 flex items-center gap-3">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-xl"></i>
+    <span id="toast-message" class="font-medium"></span>
+</div>
+
 @if (TempData["Success"] != null)
 {
     <script>
-        showToast("@TempData["Success"]", false);
+        document.addEventListener('DOMContentLoaded', function() {
+            showToast("@TempData["Success"]", false);
+        });
     </script>
 }
-
 @if (TempData["Error"] != null)
 {
     <script>
-        showToast("@TempData["Error"]", true);
+        document.addEventListener('DOMContentLoaded', function() {
+            showToast("@TempData["Error"]", true);
+        });
     </script>
 }
 
-@{
-    ViewData["Title"] = "Gestion Enseignants";
-}
-<div id="toast"
-      class="hidden fixed top-5 right-5 px-4 py-3 rounded-lg shadow-lg text-white transition">
-</div>
-<div class="bg-white rounded-xl shadow-lg p-6">
-
-    <!-- Titre -->
-    <div class="flex justify-between items-center mb-6">
-
+<div class="space-y-6" x-data="{ showAddForm: false }">
+    
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <h1 class="text-3xl font-bold text-blue-900">
-                Gestion des Enseignants
-            </h1>
-
-            <p class="text-gray-500">
-                Ajouter et gérer les enseignants
-            </p>
+            <h1 class="text-2xl font-bold text-gray-800">Enseignants</h1>
+            <p class="text-gray-500 text-sm mt-1">Gérez le corps professoral de votre établissement</p>
         </div>
-
-        <button class="bg-blue-900 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-            + Nouvel Enseignant
+        <button @@click="showAddForm = !showAddForm" class="bg-primary hover:bg-accent text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shadow-sm flex items-center gap-2 w-fit">
+            <i class="fa-solid fa-plus"></i>
+            <span x-text="showAddForm ? 'Fermer le formulaire' : 'Nouvel Enseignant'"></span>
         </button>
-
     </div>
 
-    <!-- Formulaire -->
-    <div class="bg-gray-50 p-6 rounded-lg mb-8">
-
-        <h2 class="text-xl font-bold text-blue-900 mb-4">
-            Ajouter un Enseignant
-        </h2>
+    <!-- Add Form (Collapsible) -->
+    <div x-show="showAddForm" x-transition.opacity.duration.300ms class="bg-white p-6 rounded-xl shadow-sm border border-gray-100" style="display: none;">
+        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
+            <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-gray-800">Ajouter un enseignant</h2>
+        </div>
 
         <form method="post" asp-action="Create">
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Nom -->
                 <div>
-                    <label class="block mb-2 font-medium">
-                        Nom
-                    </label>
-
-                    <input type="text"
-                           name="Nom"
-                           placeholder="Entrer le nom"
-                           class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-900 outline-none" />
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nom <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-regular fa-user text-gray-400"></i>
+                        </div>
+                        <input type="text" name="Nom" required placeholder="Ex: Dupont" class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all text-sm" />
+                    </div>
                 </div>
 
                 <!-- Prenom -->
                 <div>
-                    <label class="block mb-2 font-medium">
-                        Prénom
-                    </label>
-
-                    <input type="text"
-                           name="Prenom"
-                           placeholder="Entrer le prénom"
-                           class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-900 outline-none" />
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Prénom</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-regular fa-user text-gray-400"></i>
+                        </div>
+                        <input type="text" name="Prenom" placeholder="Ex: Jean" class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all text-sm" />
+                    </div>
                 </div>
 
                 <!-- Email -->
                 <div>
-                    <label class="block mb-2 font-medium">
-                        Email
-                    </label>
-
-                    <input type="email"
-                           name="Email"
-                           placeholder="Entrer l'email"
-                           class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-900 outline-none" />
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-regular fa-envelope text-gray-400"></i>
+                        </div>
+                        <input type="email" name="Email" placeholder="jean.dupont@email.com" class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all text-sm" />
+                    </div>
                 </div>
 
                 <!-- Telephone -->
                 <div>
-                    <label class="block mb-2 font-medium">
-                        Téléphone
-                    </label>
-
-                    <input type="tel"
-                           name="Telephone"
-                           placeholder="Entrer le téléphone"
-                           class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-900 outline-none" />
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Téléphone</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-phone text-gray-400"></i>
+                        </div>
+                        <input type="tel" name="Telephone" placeholder="+261 34 00 000 00" class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all text-sm" />
+                    </div>
                 </div>
-
             </div>
 
-            <button class="mt-6 bg-blue-900 text-white px-5 py-3 rounded-lg hover:bg-blue-700">
-                Enregistrer
-            </button>
-
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" @@click="showAddForm = false" class="px-5 py-2.5 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
+                    Annuler
+                </button>
+                <button type="submit" class="bg-primary hover:bg-accent text-white px-6 py-2.5 rounded-lg transition-colors shadow-sm text-sm font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-check"></i>
+                    Enregistrer
+                </button>
+            </div>
         </form>
-
     </div>
 
-    <!-- Tableau enseignants -->
-    <div class="overflow-x-auto">
-
-        <table class="w-full">
-
-            <thead>
-                <tr class="bg-blue-900 text-white">
-                    <th class="p-3 border">Nom</th>
-                    <th class="p-3 border">Prénom</th>
-                    <th class="p-3 border">Email</th>
-                    <th class="p-3 border">Téléphone</th>
-                    <th class="p-3 border">Actions</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                @if (Model != null && Model.Any())
-                {
-                    @foreach (var enseignant in Model)
+    <!-- Data Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50 border-b border-gray-200 text-gray-600 text-sm">
+                        <th class="py-4 px-6 font-semibold uppercase tracking-wider">Enseignant</th>
+                        <th class="py-4 px-6 font-semibold uppercase tracking-wider">Contact</th>
+                        <th class="py-4 px-6 font-semibold uppercase tracking-wider text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @if (Model != null && Model.Any())
                     {
-                        <tr class="text-center hover:bg-gray-100">
-
-                            <td class="border p-3">
-                                @enseignant.Nom
+                        @foreach (var enseignant in Model)
+                        {
+                            <tr class="hover:bg-gray-50/50 transition-colors group">
+                                <td class="py-4 px-6">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">
+                                            @(enseignant.Prenom?.FirstOrDefault().ToString() ?? "")@(enseignant.Nom?.FirstOrDefault().ToString() ?? "")
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold text-gray-800">@enseignant.Nom @enseignant.Prenom</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-6 text-sm">
+                                    <div class="text-gray-600 flex items-center gap-2 mb-1">
+                                        <i class="fa-regular fa-envelope text-gray-400 w-4"></i>
+                                        @(string.IsNullOrEmpty(enseignant.Email) ? "Non renseigné" : enseignant.Email)
+                                    </div>
+                                    <div class="text-gray-500 flex items-center gap-2">
+                                        <i class="fa-solid fa-phone text-gray-400 w-4"></i>
+                                        @(string.IsNullOrEmpty(enseignant.Telephone) ? "Non renseigné" : enseignant.Telephone)
+                                    </div>
+                                </td>
+                                <td class="py-4 px-6">
+                                    <div class="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <a asp-action="Edit" asp-route-id="@enseignant.IdEns" class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors" title="Modifier">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@enseignant.IdEns" onclick="return confirm('Confirmer la suppression de @enseignant.Nom ?');" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-600 hover:text-white transition-colors" title="Supprimer">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="py-12 px-6 text-center">
+                                <div class="flex flex-col items-center justify-center text-gray-400">
+                                    <i class="fa-solid fa-users-slash text-4xl mb-3 text-gray-200"></i>
+                                    <p class="text-lg font-medium text-gray-500">Aucun enseignant</p>
+                                    <p class="text-sm mt-1">Commencez par ajouter un enseignant via le bouton en haut.</p>
+                                </div>
                             </td>
-
-                            <td class="border p-3">
-                                @enseignant.Prenom
-                            </td>
-
-                            <td class="border p-3">
-                                @enseignant.Email
-                            </td>
-
-                            <td class="border p-3">
-                                @enseignant.Telephone
-                            </td>
-
-                            <td class="border p-3">
-
-                                <a class="bg-blue-700 text-white px-3 py-1 rounded"
-                                   asp-action="Edit"
-                                   asp-route-id="@enseignant.IdEns">
-                                    Modifier
-                                </a>
-
-                                <a class="bg-red-600 text-white px-3 py-1 rounded ml-2"
-                                    asp-action="Delete"
-                                    asp-route-id="@enseignant.IdEns"
-                                    onclick="return confirm('Voulez-vous vraiment supprimer cet enseignant ?');">
-                                    Supprimer
-                                </a>
-
-                            </td>
-
                         </tr>
                     }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="5" class="text-center p-4 text-gray-500">
-                            Aucun enseignant trouvé
-                        </td>
-                    </tr>
-                }
-
-            </tbody>
-
-        </table>
-
+                </tbody>
+            </table>
+        </div>
+        
+        @if (Model != null && Model.Any())
+        {
+            <div class="bg-gray-50 border-t border-gray-100 px-6 py-3 flex items-center justify-between text-sm text-gray-500">
+                <span>Total : <strong>@Model.Count</strong> enseignant(s)</span>
+            </div>
+        }
     </div>
-
 </div>
 
 <script>
     function showToast(message, isError = false) {
-
         const toast = document.getElementById("toast");
-
-        toast.innerText = message;
-
-        toast.className =
-            "fixed top-5 right-5 px-4 py-3 rounded-lg shadow-lg text-white transition " +
-            (isError ? "bg-red-600" : "bg-green-600");
-
-        toast.classList.remove("hidden");
-
+        const msg = document.getElementById("toast-message");
+        const icon = document.getElementById("toast-icon");
+        
+        msg.innerText = message;
+        
+        // Reset classes
+        toast.className = "fixed top-5 right-5 z-50 px-6 py-4 rounded-xl shadow-lg text-white transition-all duration-300 transform flex items-center gap-3";
+        icon.className = "text-xl";
+        
+        if (isError) {
+            toast.classList.add("bg-red-600");
+            icon.classList.add("fa-solid", "fa-circle-exclamation");
+        } else {
+            toast.classList.add("bg-emerald-600");
+            icon.classList.add("fa-solid", "fa-circle-check");
+        }
+        
+        // Show
+        requestAnimationFrame(() => {
+            toast.classList.add("translate-y-0", "opacity-100");
+            toast.classList.remove("translate-y-[-100%]", "opacity-0");
+        });
+        
+        // Hide after 3.5s
         setTimeout(() => {
-            toast.classList.add("hidden");
-        }, 3000);
+            toast.classList.remove("translate-y-0", "opacity-100");
+            toast.classList.add("translate-y-[-100%]", "opacity-0");
+        }, 3500);
     }
 </script>

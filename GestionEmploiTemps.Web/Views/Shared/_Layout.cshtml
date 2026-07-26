@@ -7,54 +7,157 @@
 
     <!-- Tailwind CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js for interactivity (mobile menu, dropdowns) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <script>
         tailwind.config = {
-        theme: {
-        extend: {
-        colors: {
-        primary: '#0b1f3a',   // bleu marine
-        dark: '#08162b',      // bleu foncé
-        accent: '#1e3a8a'     // bleu profond
-        }
-        }
-        }
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0b1f3a',   // bleu marine
+                        dark: '#08162b',      // bleu foncé
+                        accent: '#1e3a8a',    // bleu profond
+                        light: '#f3f4f6'
+                    }
+                }
+            }
         }
     </script>
 </head>
 
-<body class="bg-gray-100 flex flex-col min-h-screen">
+<body class="bg-gray-50 text-gray-800 font-sans" x-data="{ sidebarOpen: false }">
 
-    <!-- NAVBAR -->
-    <header class="bg-primary text-white shadow-md">
-        <div class="max-w-7xl mx-auto flex justify-between items-center p-4">
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar -->
+        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-50 w-64 bg-primary text-white transition-transform duration-300 ease-in-out md:translate-x-0 md:static md:inset-0 shadow-lg flex flex-col">
+            
+            <!-- Sidebar Header -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-700 bg-dark">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-alt text-2xl text-blue-400"></i>
+                    <span class="text-xl font-bold tracking-wider">EduPlan</span>
+                </div>
+                <button @@click="sidebarOpen = false" class="md:hidden text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+            </div>
 
-            <h1 class="text-xl font-bold">📅 Emploi du Temps</h1>
+            <!-- Navigation Links -->
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                
+                <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors hover:bg-accent @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "bg-accent" : "")">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                    <span class="font-medium">Tableau de bord</span>
+                </a>
 
-            <nav class="space-x-6 font-medium">
-                <a href="/" class="hover:text-blue-300">Accueil</a>
-                <a href="/EmploiDuTemps" class="hover:text-blue-300">Emploi du temps</a>
-                <a href="/Enseignant" class="hover:text-blue-300">Enseignants</a>
-                <a href="/Salle" class="hover:text-blue-300">Salles</a>
-                <a href="/Matiere" class="hover:text-blue-300"> Matières </a>
-                <a href="/Seance" class="hover:text-blue-300"> Séances </a>
-                <a href="/Parcours" class="hover:text-blue-300">Niveaux & Parcours</a>
-                <a href="/Creneau" class="hover:text-blue-300">Créneaux </a>
+                <div class="pt-4 pb-2 px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                    Gestion Pédagogique
+                </div>
+
+                <a href="/EmploiDuTemps" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors hover:bg-accent @(ViewContext.RouteData.Values["Controller"]?.ToString() == "EmploiDuTemps" ? "bg-accent" : "")">
+                    <i class="fa-regular fa-calendar-days w-5 text-center"></i>
+                    <span class="font-medium">Emploi du temps</span>
+                </a>
+                
+                <a href="/Seance" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors hover:bg-accent @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Seance" ? "bg-accent" : "")">
+                    <i class="fa-solid fa-chalkboard-user w-5 text-center"></i>
+                    <span class="font-medium">Séances</span>
+                </a>
+
+                <a href="/Creneau" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors hover:bg-accent @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Creneau" ? "bg-accent" : "")">
+                    <i class="fa-regular fa-clock w-5 text-center"></i>
+                    <span class="font-medium">Créneaux</span>
+                </a>
+
+                <div class="pt-4 pb-2 px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                    Ressources
+                </div>
+
+                <a href="/Enseignant" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors hover:bg-accent @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Enseignant" ? "bg-accent" : "")">
+                    <i class="fa-solid fa-user-tie w-5 text-center"></i>
+                    <span class="font-medium">Enseignants</span>
+                </a>
+
+                <a href="/Matiere" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors hover:bg-accent @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Matiere" ? "bg-accent" : "")">
+                    <i class="fa-solid fa-book w-5 text-center"></i>
+                    <span class="font-medium">Matières</span>
+                </a>
+
+                <a href="/Salle" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors hover:bg-accent @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Salle" ? "bg-accent" : "")">
+                    <i class="fa-solid fa-door-open w-5 text-center"></i>
+                    <span class="font-medium">Salles</span>
+                </a>
+
+                <div class="pt-4 pb-2 px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                    Structure
+                </div>
+
+                <a href="/Parcours" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors hover:bg-accent @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Parcours" ? "bg-accent" : "")">
+                    <i class="fa-solid fa-layer-group w-5 text-center"></i>
+                    <span class="font-medium">Parcours & Niveaux</span>
+                </a>
+
             </nav>
+            
+            <!-- Sidebar Footer -->
+            <div class="p-4 bg-dark border-t border-gray-700">
+                <div class="flex items-center gap-3">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=1e3a8a&color=fff" alt="User" class="w-10 h-10 rounded-full border-2 border-accent">
+                    <div>
+                        <p class="text-sm font-medium text-white">Administrateur</p>
+                        <p class="text-xs text-gray-400">admin@eduplan.com</p>
+                    </div>
+                </div>
+            </div>
 
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex flex-col flex-1 min-w-0 overflow-hidden">
+            
+            <!-- Topbar -->
+            <header class="bg-white shadow-sm z-40 border-b border-gray-200">
+                <div class="flex items-center justify-between px-6 py-4">
+                    <div class="flex items-center gap-4">
+                        <button @@click="sidebarOpen = true" class="md:hidden text-gray-500 hover:text-primary">
+                            <i class="fa-solid fa-bars text-xl"></i>
+                        </button>
+                        <h2 class="text-xl font-semibold text-gray-800">@ViewData["Title"]</h2>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <button class="relative p-2 text-gray-400 hover:text-primary transition-colors">
+                            <i class="fa-regular fa-bell text-xl"></i>
+                            <span class="absolute top-1 right-1.5 block w-2 h-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Scrollable -->
+            <main class="flex-1 overflow-y-auto bg-gray-50 p-6">
+                
+                <!-- Alerts / Breadcrumbs could go here -->
+                
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 min-h-[calc(100vh-12rem)]">
+                    @RenderBody()
+                </div>
+
+                <!-- Footer -->
+                <footer class="mt-8 text-center text-sm text-gray-500">
+                    <p>© 2026 - EduPlan System. Tous droits réservés.</p>
+                </footer>
+
+            </main>
         </div>
-    </header>
-
-    <!-- CONTENT -->
-    <main class="flex-1 max-w-7xl mx-auto w-full p-6">
-        @RenderBody()
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="bg-dark text-white text-center p-4 mt-6">
-        <p class="text-sm">© 2026 - Gestion Emploi du Temps</p>
-        <p class="text-xs opacity-80">Développé avec 💙 en ASP.NET + Tailwind</p>
-    </footer>
-
+    </div>
+    
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
